@@ -1,0 +1,42 @@
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+
+# Sample machine data
+data = {
+    "temperature": [40, 45, 50, 60, 70, 80, 85, 90, 95],
+    "health_score": [98, 95, 90, 85, 80, 65, 55, 40, 25],
+    "failure": [0, 0, 0, 0, 0, 0, 1, 1, 1]
+}
+
+# Create dataset
+df = pd.DataFrame(data)
+
+# Input features
+X = df[["temperature", "health_score"]]
+
+# Target output
+y = df["failure"]
+
+# Train AI model
+model = DecisionTreeClassifier(random_state=42)
+model.fit(X, y)
+
+# Test a new machine
+new_machine = pd.DataFrame(
+    [[85, 55]],
+    columns=["temperature", "health_score"]
+)
+
+prediction = model.predict(new_machine)
+
+# Display result
+if prediction[0] == 1:
+    print("WARNING: Machine Failure Risk Detected!")
+else:
+    print("Machine Status: Normal")
+
+print("Temperature:", new_machine.iloc[0, 0], "°C")
+print("Health Score:", new_machine.iloc[0, 1], "%")
+
+
