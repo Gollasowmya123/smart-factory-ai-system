@@ -9,7 +9,9 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer
+  ResponsiveContainer,
+  BarChart,
+  Bar
 } from "recharts";
 
 import "./App.css";
@@ -22,65 +24,29 @@ const API = "http://127.0.0.1:8000";
 
 function extractArray(data) {
   if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.value)) return data.value;
-  if (Array.isArray(data?.items)) return data.items;
+
+  if (data && Array.isArray(data.predictions)) {
+    return data.predictions;
+  }
+
+  if (data && Array.isArray(data.machines)) {
+    return data.machines;
+  }
+
+  if (data && Array.isArray(data.recoveries)) {
+    return data.recoveries;
+  }
+
   return [];
 }
 
-function getRiskLabel(item) {
-  if (!item) return "Not predicted";
-
-  const risk = String(
-    item.risk_level || item.prediction || ""
-  ).toLowerCase();
-
-  if (risk.includes("high") || risk.includes("critical")) {
-    return "High Risk";
-  }
-
-  if (risk.includes("medium")) {
-    return "Medium Risk";
-  }
-
-  if (
-    risk.includes("low") ||
-    risk.includes("no failure") ||
-    risk.includes("normal")
-  ) {
-    return "Low Risk";
-  }
-
-  return "Not predicted";
-}
-
-function riskClass(risk) {
-  if (risk === "High Risk" || risk === "High" || risk === "Critical") {
-    return "high-risk";
-  }
-
-  if (risk === "Medium Risk" || risk === "Medium") {
-    return "medium-risk";
-  }
-
-  if (risk === "Low Risk" || risk === "Low") {
-    return "low-risk";
-  }
-
-  return "unknown-risk";
-}
-
-function getProbability(item) {
-  if (!item) return null;
-
-  if (item.failure_probability != null) {
-    return Number(item.failure_probability);
-  }
-
-  if (item.probability != null) {
-    return Number(item.probability) * 100;
-  }
-
-  return null;
+function sortPredictions(data) {
+  return [...data].sort((a, b) => {
+    return (
+      new Date(b.prediction_time || 0) -
+      new Date(a.prediction_time || 0)
+    );
+  });
 }
 
 function formatDate(value) {
@@ -88,49 +54,60 @@ function formatDate(value) {
 
   const date = new Date(value);
 
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleString();
 }
 
-// Sort predictions newest first.
-function sortPredictions(data) {
-  return [...data].sort((a, b) => {
-    const dateA = new Date(
-      a.created_at || a.timestamp || 0
-    ).getTime();
+function getRiskClass(risk) {
+  const value = String(risk || "").toLowerCase();
 
-    const dateB = new Date(
-      b.created_at || b.timestamp || 0
-    ).getTime();
+  if (value.includes("high") || value.includes("critical")) {
+    return "high";
+  }
 
-    return dateB - dateA;
-  });
+  if (value.includes("medium") || value.includes("warning")) {
+    return "medium";
+  }
+
+  return "low";
 }
 
 // ==========================================
-// MAIN APP
+// MAIN APP COMPONENT
 // ==========================================
 
 function App() {
+
+  // ==========================================
+  // STATES
+  // ==========================================
+
   const [machines, setMachines] = useState([]);
+
   const [predictions, setPredictions] = useState([]);
+
   const [recoveries, setRecoveries] = useState([]);
-  const [history, setHistory] = useState([]);
+
+  const [temperatureHistory, setTemperatureHistory] = useState([]);
 
   const [predictionResults, setPredictionResults] = useState({});
+
   const [recoveryNotes, setRecoveryNotes] = useState({});
 
-  const [predictingId, setPredictingId] = useState(null);
-  const [savingRecoveryId, setSavingRecoveryId] = useState(null);
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
-  const [loading, setLoading] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const [connected, setConnected] = useState(false);
+
+  const [lastUpdated, setLastUpdated] = useState("");
+
+  const [error, setError] = useState("");
+
+  const [success, setSuccess] = useState("");
+
+  const [predictingId, setPredictingId] = useState(null);
+
+  const [savingRecoveryId, setSavingRecoveryId] = useState(null);
 
   // ==========================================
   // LATEST PREDICTION BY MACHINE
@@ -159,7 +136,9 @@ function App() {
   // ==========================================
 
   const fetchData = useCallback(async (showLoader = true) => {
+
     try {
+
       if (showLoader) {
         setLoading(true);
       }
@@ -171,7 +150,13 @@ function App() {
       ];
 
       const responses = await Promise.all(
-        endpoints.map(url => fetch(url))
+        endpoints.map(url =>
+          fetch(url, {
+            headers: {
+              Accept: "application/json"
+            }
+          })
+        )
       );
 
       const failed = responses.find(response => !response.ok);
@@ -191,49 +176,71 @@ function App() {
       );
 
       const machineData = extractArray(machineJson);
+
+      // IMPORTANT:
+      // /predictions returns an object containing
+      // { total_machines, predictions: [...] }
+
       const predictionData = sortPredictions(
         extractArray(predictionJson)
       );
+
       const recoveryData = extractArray(recoveryJson);
 
       setMachines(machineData);
+
       setPredictions(predictionData);
+
       setRecoveries(recoveryData);
 
-      // Temperature history
+      // ==========================================
+      // TEMPERATURE HISTORY
+      // ==========================================
+
       const reading = {
         time: new Date().toLocaleTimeString(),
 
-        ...Object.fromEntries(
-          machineData.map(machine => [
-            machine.name,
-            Number(machine.temperature || 0)
-          ])
-        )
+        ...machineData.reduce((result, machine) => {
+
+          result[machine.machine_name] =
+            Number(machine.temperature) || 0;
+
+          return result;
+
+        }, {})
       };
 
-      setHistory(previous =>
-        [...previous, reading].slice(-20)
-      );
+      setTemperatureHistory(previous => {
+
+        const updated = [...previous, reading];
+
+        return updated.slice(-20);
+
+      });
+
+      setConnected(true);
+
+      setError("");
 
       setLastUpdated(new Date().toLocaleTimeString());
 
-      setConnected(true);
-      setError("");
-
     } catch (err) {
+
       console.error("Dashboard error:", err);
 
       setConnected(false);
+
       setError(
-        err.message || "Backend connection failed."
+        err.message ||
+        "Unable to connect to the backend."
       );
 
     } finally {
-      if (showLoader) {
-        setLoading(false);
-      }
+
+      setLoading(false);
+
     }
+
   }, []);
 
   // ==========================================
@@ -241,6 +248,7 @@ function App() {
   // ==========================================
 
   useEffect(() => {
+
     fetchData();
 
     const interval = setInterval(() => {
@@ -248,55 +256,30 @@ function App() {
     }, 5000);
 
     return () => clearInterval(interval);
+
   }, [fetchData]);
 
   // ==========================================
-  // DASHBOARD STATISTICS
+  // AI PREDICTION
   // ==========================================
 
-  const totalMachines = machines.length;
+  async function predictMachine(machineId) {
 
-  const runningMachines = machines.filter(
-    machine =>
-      String(machine.status || "").toLowerCase() === "running"
-  ).length;
-
-  const criticalMachines = machines.filter(machine =>
-    getRiskLabel(
-      getLatestMachinePrediction(machine.id)
-    ) === "High Risk"
-  ).length;
-
-  const averageTemperature = totalMachines
-    ? machines.reduce(
-        (sum, machine) =>
-          sum + Number(machine.temperature || 0),
-        0
-      ) / totalMachines
-    : 0;
-
-  const averageHealth = totalMachines
-    ? machines.reduce(
-        (sum, machine) =>
-          sum + Number(machine.health_score || 0),
-        0
-      ) / totalMachines
-    : 0;
-
-  // ==========================================
-  // AI FAILURE PREDICTION
-  // ==========================================
-
-  async function predictFailure(machineId) {
     try {
+
       setPredictingId(machineId);
+
       setError("");
+
       setSuccess("");
 
       const response = await fetch(
         `${API}/predict/${machineId}`,
         {
-          method: "POST"
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          }
         }
       );
 
@@ -314,19 +297,23 @@ function App() {
       }));
 
       setSuccess(
-        `Prediction completed for ${
-          result.machine_name || `Machine ${machineId}`
-        }.`
+        `AI prediction completed for machine ${machineId}.`
       );
 
       await fetchData(false);
 
     } catch (err) {
-      setError(err.message || "Prediction failed.");
+
+      console.error("Prediction error:", err);
+
+      setError(err.message);
 
     } finally {
+
       setPredictingId(null);
+
     }
+
   }
 
   // ==========================================
@@ -334,18 +321,25 @@ function App() {
   // ==========================================
 
   async function saveRecovery(machineId, machineName) {
+
     const notes = (
       recoveryNotes[machineId] || ""
     ).trim();
 
     if (!notes) {
+
       setError("Please enter recovery notes.");
+
       return;
+
     }
 
     try {
+
       setSavingRecoveryId(machineId);
+
       setError("");
+
       setSuccess("");
 
       const response = await fetch(
@@ -358,10 +352,15 @@ function App() {
           },
 
           body: JSON.stringify({
+
             action: "Maintenance",
+
             notes: notes,
+
             recovery_notes: notes,
+
             technician: "Admin"
+
           })
         }
       );
@@ -369,256 +368,400 @@ function App() {
       const result = await response.json();
 
       if (!response.ok) {
+
         throw new Error(
-          result.detail || "Recovery saving failed."
+          result.detail || "Unable to save recovery record."
         );
+
       }
+
+      setSuccess(
+        result.message ||
+        `Recovery record saved for ${machineName}.`
+      );
 
       setRecoveryNotes(previous => ({
         ...previous,
         [machineId]: ""
       }));
 
-      setSuccess(
-        `Recovery saved successfully for ${machineName}.`
-      );
-
       await fetchData(false);
 
     } catch (err) {
-      setError(err.message || "Recovery saving failed.");
+
+      console.error("Recovery error:", err);
+
+      setError(err.message);
 
     } finally {
+
       setSavingRecoveryId(null);
+
     }
+
   }
+
+  // ==========================================
+  // MACHINE STATISTICS
+  // ==========================================
+
+  const totalMachines = machines.length;
+
+  const runningMachines = machines.filter(
+    machine =>
+      String(machine.status).toLowerCase() === "running"
+  ).length;
+
+  const maintenanceMachines = machines.filter(
+    machine =>
+      String(machine.status).toLowerCase() === "maintenance"
+  ).length;
+
+  const criticalMachines = machines.filter(machine => {
+
+    const prediction = getLatestMachinePrediction(
+      machine.machine_id
+    );
+
+    return (
+      Number(machine.temperature) >= 85 ||
+      Number(machine.health_score) <= 50 ||
+      String(prediction?.risk_level || "").toLowerCase() === "high"
+    );
+
+  }).length;
+
+  const averageTemperature = totalMachines
+    ? (
+        machines.reduce(
+          (sum, machine) =>
+            sum + (Number(machine.temperature) || 0),
+          0
+        ) / totalMachines
+      ).toFixed(1)
+    : "0.0";
+
+  const averageHealth = totalMachines
+    ? (
+        machines.reduce(
+          (sum, machine) =>
+            sum + (Number(machine.health_score) || 0),
+          0
+        ) / totalMachines
+      ).toFixed(1)
+    : "0.0";
 
   // ==========================================
   // MACHINE ALERTS
   // ==========================================
 
-  const highRiskMachines = machines.filter(machine =>
-    getRiskLabel(
-      getLatestMachinePrediction(machine.id)
-    ) === "High Risk"
-  );
+  const alertMachines = machines.filter(machine => {
+
+    const prediction = getLatestMachinePrediction(
+      machine.machine_id
+    );
+
+    return (
+      Number(machine.temperature) >= 85 ||
+      Number(machine.health_score) <= 50 ||
+      String(prediction?.risk_level || "").toLowerCase() === "high"
+    );
+
+  });
 
   // ==========================================
-  // DASHBOARD UI
+  // TEMPERATURE COMPARISON
+  // ==========================================
+
+  const temperatureComparison = machines.map(machine => ({
+    name: machine.machine_name,
+    temperature: Number(machine.temperature) || 0
+  }));
+
+  // ==========================================
+  // RECOVERY COUNT BY MACHINE
+  // ==========================================
+
+  function getRecoveryCount(machineId) {
+
+    return recoveries.filter(
+      item => Number(item.machine_id) === Number(machineId)
+    ).length;
+
+  }
+
+  // ==========================================
+  // MACHINE MONITORING DASHBOARD
   // ==========================================
 
   return (
-    <main className="dashboard">
+
+    <div className="dashboard">
 
       {/* HEADER */}
 
-      <header className="header">
-        <div>
-          <p className="eyebrow">
-            INDUSTRIAL MONITORING SYSTEM
-          </p>
+      <header className="main-header">
 
-          <h1>Smart Factory Dashboard</h1>
+        <h1>INDUSTRIAL MONITORING SYSTEM</h1>
 
-          <p className="subtitle">
-            AI-Based Machine Monitoring &amp; Failure Prediction
-          </p>
-        </div>
+        <h2>Smart Factory Dashboard</h2>
 
-        <button
-          className="refresh-btn"
-          onClick={() => fetchData()}
-          disabled={loading}
-        >
-          {loading ? "Refreshing..." : "Refresh"}
-        </button>
+        <p>
+          AI-Based Machine Monitoring & Failure Prediction
+        </p>
+
+        <span className="project-label">
+          Self-Healing Smart Factory
+        </span>
+
       </header>
 
       {/* CONNECTION STATUS */}
 
-      <div className="status-line">
-        <span
-          className="live-dot"
-          style={{
-            background: connected ? "#16a34a" : "#dc2626"
-          }}
-        />
+      <section className="panel">
 
-        <span>
-          {connected
-            ? "Dashboard connected"
-            : "Backend disconnected"}
-        </span>
+        <h3>
+          Backend Connection:
+          {" "}
 
-        <span className="updated">
-          Last updated: {lastUpdated || "Waiting for data"}
-        </span>
-      </div>
+          <span className={connected ? "low" : "high"}>
+
+            {connected ? "Connected" : "Disconnected"}
+
+          </span>
+
+        </h3>
+
+        <p>
+          Last Updated: {lastUpdated || "Waiting for data"}
+        </p>
+
+      </section>
+
+      {/* LOADING */}
+
+      {loading && (
+        <p className="info-message">
+          Loading dashboard...
+        </p>
+      )}
+
+      {/* ERROR */}
 
       {error && (
-        <div className="message error-message">
+        <p className="error">
           {error}
-        </div>
+        </p>
       )}
+
+      {/* SUCCESS */}
 
       {success && (
-        <div className="message success-message">
+        <p className="success-message">
           {success}
-        </div>
+        </p>
       )}
 
-      {/* STATISTICS */}
+      {/* ======================================
+          FACTORY OVERVIEW
+      ====================================== */}
 
-      <section className="stats">
+      <section className="panel">
 
-        <div className="stat-card">
-          <span className="stat-label">Total Machines</span>
-          <h2>{totalMachines}</h2>
-          <p>Registered machines</p>
-        </div>
+        <h2>Factory Overview</h2>
 
-        <div className="stat-card">
-          <span className="stat-label">Running Machines</span>
-          <h2>{runningMachines}</h2>
-          <p>Reported as running</p>
-        </div>
+        <div className="cards">
 
-        <div className="stat-card">
-          <span className="stat-label">Critical Machines</span>
-          <h2 className="danger-number">
-            {criticalMachines}
-          </h2>
-          <p>High AI failure risk</p>
-        </div>
+          <div className="card">
 
-        <div className="stat-card">
-          <span className="stat-label">Average Temperature</span>
-          <h2>{averageTemperature.toFixed(1)}°C</h2>
-          <p>
-            Average health: {averageHealth.toFixed(1)}%
-          </p>
+            <h3>Total Machines</h3>
+
+            <h2>{totalMachines}</h2>
+
+          </div>
+
+          <div className="card">
+
+            <h3>Running Machines</h3>
+
+            <h2>{runningMachines}</h2>
+
+          </div>
+
+          <div className="card">
+
+            <h3>Critical Machines</h3>
+
+            <h2>{criticalMachines}</h2>
+
+          </div>
+
+          <div className="card">
+
+            <h3>Maintenance Machines</h3>
+
+            <h2>{maintenanceMachines}</h2>
+
+          </div>
+
+          <div className="card">
+
+            <h3>Average Temperature</h3>
+
+            <h2>{averageTemperature} °C</h2>
+
+          </div>
+
+          <div className="card">
+
+            <h3>Average Health Score</h3>
+
+            <h2>{averageHealth}%</h2>
+
+          </div>
+
         </div>
 
       </section>
 
-      {/* MACHINE MONITORING */}
+      {/* ======================================
+          MACHINE MONITORING
+      ====================================== */}
 
       <section className="panel">
 
-        <div className="section-heading">
-          <div>
-            <h2>Machine Monitoring</h2>
-            <p>
-              Current machine readings and latest AI predictions
-            </p>
-          </div>
+        <h2>Machine Monitoring</h2>
 
-          <span className="count-label">
-            {totalMachines} machines
-          </span>
-        </div>
+        <p className="section-description">
+          Live monitoring of factory machines.
+        </p>
 
         {machines.length === 0 ? (
+
           <p className="empty-state">
             No machine data available.
           </p>
+
         ) : (
+
           <div className="machine-grid">
 
             {machines.map(machine => {
-              const result = getLatestMachinePrediction(machine.id);
-              const risk = getRiskLabel(result);
-              const probability = getProbability(result);
+
+              const machineId = machine.machine_id;
+
+              const machineName = machine.machine_name;
+
+              const prediction =
+                getLatestMachinePrediction(machineId);
+
+              const risk =
+                prediction?.risk_level || "Not Predicted";
 
               return (
+
                 <article
                   className="machine-card"
-                  key={machine.id}
+                  key={machineId}
                 >
 
-                  <div className="machine-top">
-                    <div>
-                      <span className="machine-label">
-                        MACHINE
+                  <h3>{machineName}</h3>
+
+                  <p>
+                    Machine ID: {machineId}
+                  </p>
+
+                  <p>
+                    Machine Type: {machine.machine_type || "-"}
+                  </p>
+
+                  <p>
+                    Status:
+
+                    <span
+                      className={
+                        String(machine.status).toLowerCase()
+                      }
+                    >
+                      {" "}{machine.status}
+                    </span>
+
+                  </p>
+
+                  <p>
+                    Temperature:
+                    {" "}
+                    {machine.temperature} °C
+                  </p>
+
+                  <p>
+                    Health Score:
+                    {" "}
+                    {machine.health_score}%
+                  </p>
+
+                  {/* HEALTH BAR */}
+
+                  <div className="health-bar">
+
+                    <div
+                      className="health-fill"
+                      style={{
+                        width: `${Math.max(
+                          0,
+                          Math.min(
+                            100,
+                            Number(machine.health_score) || 0
+                          )
+                        )}%`
+                      }}
+                    />
+
+                  </div>
+
+                  {/* AI PREDICTION */}
+
+                  <div className="prediction-info">
+
+                    <h4>AI Failure Prediction</h4>
+
+                    <p>
+                      Risk Level:
+
+                      <span className={getRiskClass(risk)}>
+                        {" "}{risk}
                       </span>
 
-                      <h3>{machine.name}</h3>
-                    </div>
-
-                    <span className={`risk ${riskClass(risk)}`}>
-                      {risk}
-                    </span>
-                  </div>
-
-                  <div className="machine-metrics">
-
-                    <div>
-                      <span>Temperature</span>
-                      <strong>
-                        {machine.temperature ?? "-"}°C
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>Health Score</span>
-                      <strong>
-                        {machine.health_score ?? "-"}%
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>Operating Status</span>
-                      <strong>
-                        {machine.status || "Unknown"}
-                      </strong>
-                    </div>
-
-                  </div>
-
-                  {result ? (
-                    <div className="prediction-result">
-
-                      <h4>Latest AI Prediction</h4>
-
-                      <p>
-                        Result: <strong>
-                          {result.prediction || risk}
-                        </strong>
-                      </p>
-
-                      <p>
-                        Risk level: <strong>{risk}</strong>
-                      </p>
-
-                      <p>
-                        Failure probability: <strong>
-                          {probability != null &&
-                          Number.isFinite(probability)
-                            ? `${probability.toFixed(1)}%`
-                            : "-"}
-                        </strong>
-                      </p>
-
-                      <p className="recommendation">
-                        {result.recommendation ||
-                          "No recommendation available."}
-                      </p>
-
-                    </div>
-                  ) : (
-                    <p className="empty-state">
-                      Run AI prediction to view machine risk.
                     </p>
-                  )}
+
+                    <p>
+                      Failure Probability:
+                      {" "}
+                      {prediction
+                        ? `${prediction.failure_probability ?? 0}%`
+                        : "Not available"}
+                    </p>
+
+                    <p>
+                      Recommendation:
+                      {" "}
+                      {prediction?.recommendation || "Run AI prediction."}
+                    </p>
+
+                  </div>
+
+                  {/* PREDICT BUTTON */}
 
                   <button
-                    className="predict-btn"
-                    onClick={() => predictFailure(machine.id)}
-                    disabled={predictingId === machine.id}
+                    className="predict-button"
+                    onClick={() => predictMachine(machineId)}
+                    disabled={predictingId === machineId}
                   >
-                    {predictingId === machine.id
+
+                    {predictingId === machineId
                       ? "Predicting..."
                       : "Run AI Prediction"}
+
                   </button>
 
                   {/* RECOVERY FORM */}
@@ -628,154 +771,142 @@ function App() {
                     <h4>Record Maintenance / Recovery</h4>
 
                     <textarea
-                      value={recoveryNotes[machine.id] || ""}
+                      value={recoveryNotes[machineId] || ""}
+
                       onChange={event =>
                         setRecoveryNotes(previous => ({
                           ...previous,
-                          [machine.id]: event.target.value
+                          [machineId]: event.target.value
                         }))
                       }
+
                       placeholder="Enter maintenance or recovery notes..."
+
                       rows={3}
                     />
 
                     <button
                       className="recovery-btn"
+
                       onClick={() =>
-                        saveRecovery(machine.id, machine.name)
+                        saveRecovery(machineId, machineName)
                       }
-                      disabled={savingRecoveryId === machine.id}
+
+                      disabled={savingRecoveryId === machineId}
                     >
-                      {savingRecoveryId === machine.id
+
+                      {savingRecoveryId === machineId
                         ? "Saving..."
                         : "Save Recovery Record"}
+
                     </button>
+
+                    <p>
+                      Previous Recovery Records:
+                      {" "}
+                      {getRecoveryCount(machineId)}
+                    </p>
 
                   </div>
 
                 </article>
+
               );
+
             })}
 
           </div>
+
         )}
 
       </section>
 
-      {/* MACHINE ALERTS */}
+      {/* ======================================
+          MACHINE ALERTS
+      ====================================== */}
 
       <section className="panel">
 
         <h2>Machine Alerts</h2>
 
-        <p className="section-description">
-          Machines classified as high risk by the latest AI prediction.
-        </p>
+        {alertMachines.length === 0 ? (
 
-        {highRiskMachines.length === 0 ? (
           <p className="empty-state">
-            No high-risk machine alerts.
+            No critical machine alerts.
           </p>
+
         ) : (
-          highRiskMachines.map(machine => {
-            const prediction = getLatestMachinePrediction(machine.id);
-            const probability = getProbability(prediction);
 
-            return (
-              <div className="alert-item" key={machine.id}>
+          <div className="alert-list">
 
-                <span className="alert-icon">!</span>
+            {alertMachines.map(machine => {
 
-                <div>
-                  <strong>
-                    {machine.name} - High Risk
-                  </strong>
+              const prediction =
+                getLatestMachinePrediction(machine.machine_id);
+
+              return (
+
+                <div
+                  className="alert-card"
+                  key={machine.machine_id}
+                >
+
+                  <h3>
+                    {machine.machine_name}
+                  </h3>
 
                   <p>
-                    Temperature: {machine.temperature}°C
-                    {" | "}
-                    Health: {machine.health_score}%
+                    Temperature: {machine.temperature} °C
                   </p>
 
                   <p>
-                    Failure probability:{" "}
-                    {probability != null &&
-                    Number.isFinite(probability)
-                      ? `${probability.toFixed(1)}%`
-                      : "Not available"}
+                    Health Score: {machine.health_score}%
                   </p>
+
+                  <p>
+                    Risk Level:
+                    {" "}
+                    {prediction?.risk_level || "Requires Attention"}
+                  </p>
+
+                  <p>
+                    Recommendation:
+                    {" "}
+                    {prediction?.recommendation ||
+                      "Schedule machine inspection."}
+                  </p>
+
                 </div>
 
-              </div>
-            );
-          })
+              );
+
+            })}
+
+          </div>
+
         )}
 
       </section>
 
-      {/* TEMPERATURE COMPARISON */}
+      {/* ======================================
+          TEMPERATURE COMPARISON CHART
+      ====================================== */}
 
       <section className="panel">
 
         <h2>Machine Temperature Comparison</h2>
 
-        <p className="section-description">
-          Current temperature readings for all registered machines.
-        </p>
+        <div className="chart-container">
 
-        {machines.map(machine => (
-          <div
-            className="temperature-row"
-            key={machine.id}
-          >
+          <ResponsiveContainer width="100%" height={320}>
 
-            <div className="temperature-label">
-              <span>{machine.name}</span>
-              <strong>{machine.temperature}°C</strong>
-            </div>
-
-            <div className="temperature-track">
-              <div
-                className="temperature-fill"
-                style={{
-                  width: `${Math.min(
-                    Math.max(Number(machine.temperature || 0), 0),
-                    100
-                  )}%`
-                }}
-              />
-            </div>
-
-          </div>
-        ))}
-
-      </section>
-
-      {/* TEMPERATURE TREND */}
-
-      <section className="panel">
-
-        <h2>Individual Machine Temperature Trends</h2>
-
-        <p className="section-description">
-          Temperature readings collected every five seconds.
-          The chart retains the latest 20 readings while the page is open.
-        </p>
-
-        {history.length === 0 ? (
-          <p className="empty-state">
-            Collecting temperature data...
-          </p>
-        ) : (
-          <ResponsiveContainer width="100%" height={330}>
-            <LineChart data={history}>
+            <BarChart data={temperatureComparison}>
 
               <CartesianGrid strokeDasharray="3 3" />
 
-              <XAxis dataKey="time" />
+              <XAxis dataKey="name" />
 
               <YAxis
-                domain={[0, "auto"]}
                 label={{
                   value: "Temperature (°C)",
                   angle: -90,
@@ -783,109 +914,180 @@ function App() {
                 }}
               />
 
-              <Tooltip
-                formatter={value => `${value}°C`}
-              />
+              <Tooltip />
 
               <Legend />
 
-              {machines.map(machine => (
-                <Line
-                  key={machine.id}
-                  type="monotone"
-                  dataKey={machine.name}
-                  name={machine.name}
-                  strokeWidth={2}
-                  dot={false}
-                  connectNulls
-                />
-              ))}
+              <Bar
+                dataKey="temperature"
+                name="Temperature"
+                fill="#3498db"
+              />
 
-            </LineChart>
+            </BarChart>
+
           </ResponsiveContainer>
-        )}
+
+        </div>
 
       </section>
 
-      {/* PREDICTION HISTORY */}
+      {/* ======================================
+          TEMPERATURE HISTORY
+      ====================================== */}
+
+      <section className="panel">
+
+        <h2>Temperature Trend Analysis</h2>
+
+        <p className="section-description">
+          Live temperature readings updated every 5 seconds.
+          Showing the latest 20 readings.
+        </p>
+
+        <div className="chart-container">
+
+          <ResponsiveContainer width="100%" height={350}>
+
+            <LineChart data={temperatureHistory}>
+
+              <CartesianGrid strokeDasharray="3 3" />
+
+              <XAxis dataKey="time" />
+
+              <YAxis />
+
+              <Tooltip />
+
+              <Legend />
+
+              {machines.map((machine, index) => {
+
+                const colors = [
+                  "#3498db",
+                  "#e74c3c",
+                  "#2ecc71",
+                  "#9b59b6",
+                  "#f39c12"
+                ];
+
+                return (
+
+                  <Line
+                    key={machine.machine_id}
+                    type="monotone"
+                    dataKey={machine.machine_name}
+                    stroke={colors[index % colors.length]}
+                    strokeWidth={2}
+                    dot={false}
+                    connectNulls
+                  />
+
+                );
+
+              })}
+
+            </LineChart>
+
+          </ResponsiveContainer>
+
+        </div>
+
+      </section>
+
+      {/* ======================================
+          PREDICTION HISTORY
+      ====================================== */}
 
       <section className="panel">
 
         <h2>AI Prediction History</h2>
 
         <p className="section-description">
-          Previously saved machine failure predictions and maintenance recommendations.
+          Failure prediction records received from the backend.
         </p>
 
         {predictions.length === 0 ? (
+
           <p className="empty-state">
-            No prediction history available.
+            No prediction records available.
           </p>
+
         ) : (
+
           <div className="table-wrap">
 
             <table>
+
               <thead>
+
                 <tr>
+                  <th>Prediction ID</th>
                   <th>Machine</th>
-                  <th>Temperature</th>
-                  <th>Health</th>
-                  <th>Prediction</th>
                   <th>Failure Probability</th>
+                  <th>Risk Level</th>
                   <th>Recommendation</th>
-                  <th>Date</th>
+                  <th>Prediction Time</th>
                 </tr>
+
               </thead>
 
               <tbody>
-                {predictions.map((item, index) => {
-                  const risk = getRiskLabel(item);
-                  const probability = getProbability(item);
 
-                  return (
-                    <tr key={item.id ?? index}>
+                {predictions.map((item, index) => (
 
-                      <td>
-                        {item.machine_name ||
-                          `Machine ${item.machine_id}`}
-                      </td>
+                  <tr
+                    key={item.prediction_id ?? index}
+                  >
 
-                      <td>{item.temperature ?? "-"}°C</td>
+                    <td>
+                      {item.prediction_id ?? "-"}
+                    </td>
 
-                      <td>{item.health_score ?? "-"}%</td>
+                    <td>
+                      {item.machine_name ||
+                        `Machine ${item.machine_id}`}
+                    </td>
 
-                      <td>
-                        <span className={`risk ${riskClass(risk)}`}>
-                          {item.prediction || risk}
-                        </span>
-                      </td>
+                    <td>
+                      {item.failure_probability ?? 0}%
+                    </td>
 
-                      <td>
-                        {probability != null &&
-                        Number.isFinite(probability)
-                          ? `${probability.toFixed(1)}%`
-                          : "-"}
-                      </td>
+                    <td>
 
-                      <td className="recommendation">
-                        {item.recommendation ||
-                          "No recommendation available."}
-                      </td>
+                      <span
+                        className={getRiskClass(item.risk_level)}
+                      >
+                        {item.risk_level || "-"}
+                      </span>
 
-                      <td>{formatDate(item.created_at)}</td>
+                    </td>
 
-                    </tr>
-                  );
-                })}
+                    <td>
+                      {item.recommendation || "-"}
+                    </td>
+
+                    <td>
+                      {formatDate(item.prediction_time)}
+                    </td>
+
+                  </tr>
+
+                ))}
+
               </tbody>
+
             </table>
 
           </div>
+
         )}
 
       </section>
 
-      {/* RECOVERY HISTORY */}
+      {/* ======================================
+          RECOVERY HISTORY
+      ====================================== */}
 
       <section className="panel">
 
@@ -896,27 +1098,40 @@ function App() {
         </p>
 
         {recoveries.length === 0 ? (
+
           <p className="empty-state">
             No recovery records available.
           </p>
+
         ) : (
+
           <div className="table-wrap">
 
             <table>
+
               <thead>
+
                 <tr>
                   <th>Recovery ID</th>
                   <th>Machine</th>
+                  <th>Recovery Status</th>
                   <th>Recovery Notes</th>
                   <th>Recovered At</th>
                 </tr>
+
               </thead>
 
               <tbody>
-                {recoveries.map((item, index) => (
-                  <tr key={item.id ?? index}>
 
-                    <td>{item.id ?? "-"}</td>
+                {recoveries.map((item, index) => (
+
+                  <tr
+                    key={item.recovery_id ?? index}
+                  >
+
+                    <td>
+                      {item.recovery_id ?? "-"}
+                    </td>
 
                     <td>
                       {item.machine_name ||
@@ -924,45 +1139,73 @@ function App() {
                     </td>
 
                     <td>
-                      {item.recovery_notes ||
-                        item.notes ||
-                        "-"}
+                      {item.recovery_status || "-"}
                     </td>
 
                     <td>
-                      {formatDate(
-                        item.recovered_at || item.created_at
-                      )}
+                      {item.recovery_notes || "-"}
+                    </td>
+
+                    <td>
+                      {formatDate(item.recovery_time)}
                     </td>
 
                   </tr>
+
                 ))}
+
               </tbody>
+
             </table>
 
           </div>
+
         )}
 
       </section>
+
+      {/* ======================================
+          REFRESH BUTTON
+      ====================================== */}
+
+      <div className="refresh-container">
+
+        <button
+          className="refresh-button"
+          onClick={() => fetchData()}
+          disabled={loading}
+        >
+
+          {loading
+            ? "Refreshing..."
+            : "Refresh Dashboard"}
+
+        </button>
+
+      </div>
 
       {/* FOOTER */}
 
       <footer>
 
-        <strong>Smart Factory Dashboard</strong>
-
         <p>
-          AI-Based Machine Monitoring &amp; Failure Prediction
+          Self-Healing Smart Factory | Project Dashboard
         </p>
 
-        <small>
-          Demonstration project - model outputs require real-world validation.
-        </small>
+        <p>
+          AI-Based Industrial Machine Monitoring System
+        </p>
+
+        <p>
+          Software simulation for educational purposes.
+        </p>
 
       </footer>
 
-    </main>
+    </div>
+
   );
+
 }
 
 export default App;

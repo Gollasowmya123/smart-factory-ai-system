@@ -7,7 +7,7 @@ def get_connection():
             host="127.0.0.1",
             database="smart_factory",
             user="postgres",
-            password="sowmya2425",
+            password="sowmya@123",
             port=5432
         )
 

@@ -17,7 +17,7 @@ MODEL_PATH = BASE_DIR / "failure_model.pkl"
 data = []
 
 for temperature in range(30, 111, 1):
-    for health_score in range(20, 101, 2):
+    for health_score in range(20, 101, 1):
 
         failure = int(
             temperature >= 85 or health_score <= 50

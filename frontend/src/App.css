@@ -269,9 +269,14 @@ button:disabled {
   margin-top: 10px;
 }
 
-.predict-btn {
-  background: #2563eb;
+/* RUN AI PREDICTION - BLUE COLOR ONLY */
+
+.predict-button {
+  background: #1d4ed8 !important;
+  color: white;
 }
+
+/* SAVE RECOVERY - ORIGINAL COLOR */
 
 .recovery-btn {
   background: #059669;
