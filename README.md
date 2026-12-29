@@ -83,10 +83,8 @@ self-automation/
 
 #### 1. Clone the Repository
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd self-automation
-```
+git clone https://github.com/Gollasowmya123/smart-factory-ai-system.git
+cd smart-factory-ai-system
 
 #### 2. Start the Backend
 
@@ -100,7 +98,7 @@ python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 
 Backend URL:
 
-http://127.0.0.1:8000
+http://127.0.0.1:8001
 
 API Documentation:
 
@@ -136,11 +134,31 @@ http://localhost:5173
 - Advanced anomaly detection.
 - Automated maintenance scheduling.
 - Email and notification alerts.
-- Downloadable maintenance reports.
-- User authentication and access control.
+- Downloadable maintenance reports. - User registration and login
+- Sensor simulation
+- CSV factory report generation
+- Automatic dashboard refresh every 5 seconds
+- Temperature history management
 
 ### Developer
 **Sowmya**
 
 Project Purpose
 Academic and portfolio project demonstrating the integration of Artificial Intelligence, Machine Learning, Python, React, and industrial machine monitoring.
+
+
+
+## Phase 7: Testing and Verification
+
+The following features have been tested during project development:
+
+- Backend API connection
+- User registration and login
+- Machine monitoring
+- AI failure prediction
+- Sensor simulation
+- Dashboard visualization
+- CSV report generation
+- GitHub repository synchronization
+
+Final end-to-end verification is pending.
