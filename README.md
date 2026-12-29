@@ -2,124 +2,113 @@
 
 ## AI-Based Industrial Machine Monitoring and Failure Prediction System
 
-## Project Overview
+###  Project Overview
+Self-Healing Smart Factory is an AI-based industrial monitoring system designed to monitor machine conditions, predict potential machine failures, and support maintenance and recovery activities.
 
-Self-Healing Smart Factory is an AI-based industrial machine monitoring system designed to monitor machine health, predict potential failures, and support maintenance and recovery activities.
+The system uses machine temperature and health-score data to estimate failure risk and display recommendations through a web dashboard.
+ Objectives
+- Monitor industrial machine conditions.
+- Predict potential machine failures using Machine Learning.
+- Identify machines with high failure risk.
+- Display maintenance recommendations.
+- Record recovery and maintenance activities.
+- Visualize machine information through a dashboard.
 
-The application uses simulated sensor readings, Machine Learning predictions, and a web-based dashboard to demonstrate predictive maintenance in an industrial environment.
+### Features
+- Real-time dashboard updates (using the project's configured data refresh).
+- Machine monitoring.
+- AI-based failure-risk prediction.
+- Machine health and temperature display.
+- High-risk machine alerts.
+- Maintenance recommendations.
+- Recovery record management.
+- Prediction history.
+- Data visualization and charts.
 
-## Key Features
+###  Technologies Used
 
-- Real-time machine monitoring dashboard
-- AI-based machine failure prediction
-- Machine temperature and health monitoring
-- Real-time sensor simulation
-- Critical machine alerts
-- Maintenance and recovery management
-- AI prediction history
-- Temperature history and trend analysis
-- Interactive charts and analytics
-- User registration and login
-- CSV factory report generation
-- Database integration
+**Frontend**
+- React.js
+- Vite
+- JavaScript
+- CSS
+- Recharts
 
-## Technologies Used
+**Backend**
+- Python
+- FastAPI
+- Uvicorn
 
-| Component | Technologies |
-|---|---|
-| Frontend | React.js, Vite, JavaScript, CSS |
-| Backend | Python, FastAPI, Uvicorn |
-| Machine Learning | Scikit-learn, Random Forest |
-| Data Processing | Pandas, NumPy |
-| Database | SQLite |
-| Charts | Recharts |
-| API Testing | Swagger UI |
+**Machine Learning**
+- Scikit-learn
+- Random Forest Classifier
+- Pandas
+- NumPy
 
-## Machine Learning
+**Database**
+- SQLite
 
-The system uses a Random Forest Classifier to estimate machine failure risk based on:
-
-- Machine temperature
+### Machine Learning
+The project uses a Random Forest Classifier to estimate machine failure risk based on:
+- Temperature
 - Machine health score
 
-The model generates failure-risk predictions and maintenance recommendations.
+**Note:** The current model uses synthetic demonstration data. Its predictions are for project demonstration and have not been validated for real industrial machine operation.
 
-The current system uses simulated demonstration data. Its predictions have not been validated for real industrial machine operation.
+###  Project Structure
 
-## System Architecture
-
-Self-Healing Smart Factory
-│
-├── ai_model/
-│   └── Machine Learning modules
+```text
+self-automation/
 │
 ├── backend/
-│   ├── ai_model/
-│   │   ├── __init__.py
-│   │   ├── failure_model.pkl
-│   │   ├── failure_prediction.py
-│   │   └── train_model.py
-│   ├── check_database.py
-│   ├── database.py
 │   ├── main.py
-│   ├── requirements.txt
-│   └── test_ai.py
+│   ├── smart_factory.db
+│   ├── ai_model/
+│   │   └── failure_model.pkl
+│   └── train_model.py
 │
-└── frontend/
-    ├── src/
-    │   ├── App.jsx
-    │   └── App.css
-    └── package.json
-
-## System Workflow
-
-1. Machine sensor readings are simulated.
-2. The backend receives machine information.
-3. Machine Learning analyzes temperature and health scores.
-4. The system predicts machine failure risk.
-5. The dashboard displays machine status and alerts.
-6. Maintenance and recovery activities are recorded.
-7. Temperature and prediction history are stored.
-8. Factory reports can be exported as CSV files.
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python
-- Node.js and npm
-- Git
-
-### 1. Clone the repository
-
-```powershell
-git clone https://github.com/Gollasowmya123/smart-factory-ai-system.git
-cd smart-factory-ai-system
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   └── App.css
+│   ├── package.json
+│   └── index.html
+│
+└── README.md
 ```
 
-### 2. Start the backend
+*The structure above is a simplified overview; your actual folders may contain additional files.*
+
+### Installation and Setup
+
+#### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd self-automation
+```
+
+#### 2. Start the Backend
 
 Open PowerShell:
 
 ```powershell
 cd backend
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8001
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Note: Configure the database and application settings before starting the backend. Never upload database passwords or secret keys to GitHub.
+Backend URL:
 
-### 3. Open API documentation
+http://127.0.0.1:8000
 
-```text
-http://127.0.0.1:8001/docs
-```
+API Documentation:
 
-### 4. Start the frontend
+http://127.0.0.1:8000/docs
 
-Open a second terminal:
+#### 3. Start the Frontend
+
+Open a second PowerShell terminal:
 
 ```powershell
 cd frontend
@@ -127,62 +116,31 @@ npm install
 npm run dev
 ```
 
-Open the dashboard:
+Frontend URL:
 
-```text
 http://localhost:5173
-```
 
-## Testing
+### System Workflow
 
-The AI failure prediction model was tested using six selected test cases covering normal and critical machine conditions.
+1. Machine information is stored in the database.
+2. The dashboard retrieves machine information from the backend.
+3. The AI model analyzes machine temperature and health score.
+4. The model estimates the machine's failure risk.
+5. The dashboard displays the prediction and recommendation.
+6. Maintenance and recovery activities can be recorded.
+7. Users can review prediction and recovery history.
 
-All six test cases produced the expected risk level.
+###  Future Enhancements
+- Real industrial sensor integration.
+- Training and validation with real machine datasets.
+- Advanced anomaly detection.
+- Automated maintenance scheduling.
+- Email and notification alerts.
+- Downloadable maintenance reports.
+- User authentication and access control.
 
-### Run AI model tests
+### Developer
+**Sowmya**
 
-```powershell
-cd backend
-python test_ai.py
-```
-
-### Test Results
-
-| Temperature | Health Score | Expected Risk | Result |
-|---|---|---|---|
-| 45 | 95 | Low | PASS |
-| 60 | 85 | Low | PASS |
-| 85 | 90 | High | PASS |
-| 80 | 50 | High | PASS |
-| 90 | 40 | High | PASS |
-| 100 | 60 | High | PASS |
-
-| Total Tests | Passed | Failed |
-|---|---|---|
-| 6 | 6 | 0 |
-
-All six selected test cases passed successfully.
-
-The model has not yet been validated using real industrial machine data.
-
-## Future Enhancements
-
-- Integration with physical IoT sensors
-- Training with real industrial datasets
-- Advanced predictive maintenance algorithms
-- Automated maintenance scheduling
-- Production deployment
-
-## Project Information
-
-**Developer:** Sowmya
-
-**Project:** Self-Healing Smart Factory
-
-**Purpose:** Academic and portfolio project demonstrating Artificial Intelligence, Machine Learning, Python, React, FastAPI, and industrial machine monitoring.
-
-**GitHub Repository:** [smart-factory-ai-system](https://github.com/Gollasowmya123/smart-factory-ai-system)
-
-## Disclaimer
-
-This project is an educational software simulation and is not intended for real industrial machine control.
+Project Purpose
+Academic and portfolio project demonstrating the integration of Artificial Intelligence, Machine Learning, Python, React, and industrial machine monitoring.
