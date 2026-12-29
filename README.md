@@ -48,25 +48,28 @@ The current system uses simulated demonstration data. Its predictions have not b
 
 ## System Architecture
 
-```text
 Self-Healing Smart Factory
 │
 ├── ai_model/
-│   └── Machine Learning model
+│   └── Machine Learning modules
 │
 ├── backend/
 │   ├── ai_model/
-│   ├── main.py
+│   │   ├── __init__.py
+│   │   ├── failure_model.pkl
+│   │   ├── failure_prediction.py
+│   │   └── train_model.py
+│   ├── check_database.py
 │   ├── database.py
-│   ├── test_ai.py
-│   └── API and recovery modules
+│   ├── main.py
+│   ├── requirements.txt
+│   └── test_ai.py
 │
 └── frontend/
     ├── src/
     │   ├── App.jsx
     │   └── App.css
     └── package.json
-```
 
 ## System Workflow
 
