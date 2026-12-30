@@ -289,18 +289,132 @@ function App() {
     } catch (err) { console.error(err); setError("Unable to generate factory report."); }
   }
 
-  if (!token) return (
-    <div className="login-container"><div className="login-card">
-      <h1>Smart Factory</h1><h2>Login</h2><p>AI-Based Machine Monitoring System</p>
-      <form onSubmit={handleLogin}>
-        <label>Email</label><input type="email" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter your email" autoComplete="username" required />
-        <label>Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" required />
-        {loginError && <p className="error" role="alert">{loginError}</p>}
-        <button type="submit" className="login-button" disabled={loggingIn}>{loggingIn ? "Logging in..." : "Login"}</button>
-      </form>
-    </div></div>
-  );
+  const [registerMode, setRegisterMode] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [registerMessage, setRegisterMessage] = useState("");
 
+  async function handleRegister(event) {
+    event.preventDefault();
+    setLoginError("");
+    setRegisterMessage("");
+
+    try {
+      const response = await fetch(`${API}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: fullName,
+          email: username,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setLoginError(
+          typeof data.detail === "string"
+            ? data.detail
+            : data.detail?.map(item => item.msg).join(", ") ||
+              "Registration failed"
+        );
+        return;
+      }
+
+      setRegisterMessage("Account created successfully. Please login.");
+      setRegisterMode(false);
+      setPassword("");
+    } catch (error) {
+      setLoginError("Unable to connect to backend.");
+    }
+  }
+  const [showPassword, setShowPassword] = useState(false);
+
+  if (!token) return (
+    <div className="login-container">
+      <div className="login-card">
+        <h1>Smart Factory</h1>
+        <h2>{registerMode ? "Create Account" : "Login"}</h2>
+        <p>AI-Based Machine Monitoring System</p>
+
+        <form onSubmit={registerMode ? handleRegister : handleLogin}>
+
+          {registerMode && (
+            <>
+              <label>Full Name</label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={e => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                required
+              />
+            </>
+          )}
+
+          <label>Email</label>
+          <input
+            type="email"
+            value={username}
+            onChange={e => setUsername(e.target.value)}
+            placeholder="Enter your email"
+            required
+          />
+
+          <label>Password</label>
+          <input
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            minLength={8}
+            required
+          />
+
+          
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              background: "transparent",
+              color: "#2563eb",
+              border: "1px solid #2563eb",
+              marginTop: "8px"
+            }}
+          >
+            {showPassword ? "🙈 Hide Password" : "👁 Show Password"}
+          </button>
+{loginError && <p className="error">{loginError}</p>}
+
+          {registerMessage && (
+            <p style={{color:"green"}}>{registerMessage}</p>
+          )}
+
+          <button type="submit" className="login-button">
+            {registerMode ? "Create Account" : "Login"}
+          </button>
+        </form>
+
+        <p>
+          {registerMode
+            ? "Already have an account?"
+            : "Don't have an account?"}
+        </p>
+
+        <button
+          type="button"
+          className="login-button"
+          onClick={() => {
+            setRegisterMode(!registerMode);
+            setLoginError("");
+            setRegisterMessage("");
+          }}
+        >
+          {registerMode ? "Back to Login" : "Create Account"}
+        </button>
+      </div>
+    </div>
+  );
   if (authLoading || !currentUser) return (
     <div className="login-container"><div className="login-card">
       <h2>Smart Factory</h2>
@@ -319,7 +433,20 @@ function App() {
         <p>AI-Based Machine Monitoring &amp; Failure Prediction</p>
         <span className="project-label">Self-Healing Smart Factory</span>
         <p>Welcome, {currentUser?.full_name || "User"}</p>
-        <button className="logout-button" onClick={handleLogout}>Logout</button>
+        <button
+  className="logout-button"
+  onClick={handleLogout}
+  title="Logout"
+  aria-label="Logout"
+  style={{
+    marginLeft: "auto",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px"
+  }}
+>
+  <span aria-hidden="true">🚪</span> Logout
+</button>
       </header>
       <section className="panel">
         <h3>Backend Connection: <span className={connected ? "low" : "high"}>{connected ? "Connected" : "Disconnected"}</span></h3>
@@ -416,4 +543,7 @@ function App() {
   );
 }
 export default App;
+
+
+
 
