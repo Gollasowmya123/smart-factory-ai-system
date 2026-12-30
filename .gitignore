@@ -13,3 +13,5 @@ dist/
 *_before_*
 /main.py
 /ntent .database.py
+
+*.backup.txt
