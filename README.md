@@ -1,136 +1,112 @@
 # Self-Healing Smart Factory
 
-**AI-Based Industrial Machine Monitoring and Failure Prediction System**
+## AI-Based Industrial Machine Monitoring and Failure Prediction System
 
-Self-Healing Smart Factory is a full-stack academic and portfolio project that combines machine learning, industrial machine health monitoring, and predictive maintenance. The system estimates machine failure risk using temperature and health-score data, visualizes machine conditions in a React dashboard, and supports maintenance and recovery decisions through a FastAPI backend.
+###  Project Overview
+Self-Healing Smart Factory is an AI-based industrial monitoring system designed to monitor machine conditions, predict potential machine failures, and support maintenance and recovery activities.
 
-## Project Objectives
+The system uses machine temperature and health-score data to estimate failure risk and display recommendations through a web dashboard.
+ Objectives
+- Monitor industrial machine conditions.
+- Predict potential machine failures using Machine Learning.
+- Identify machines with high failure risk.
+- Display maintenance recommendations.
+- Record recovery and maintenance activities.
+- Visualize machine information through a dashboard.
 
-- Monitor industrial machine conditions and health indicators.
-- Predict potential equipment failures using machine learning.
-- Identify high-risk machines and provide maintenance recommendations.
-- Record and review maintenance and recovery activities.
-- Visualize operational data and prediction history through an interactive dashboard.
+### Features
+- Real-time dashboard updates (using the project's configured data refresh).
+- Machine monitoring.
+- AI-based failure-risk prediction.
+- Machine health and temperature display.
+- High-risk machine alerts.
+- Maintenance recommendations.
+- Recovery record management.
+- Prediction history.
+- Data visualization and charts.
 
-## Implemented Features
+###  Technologies Used
 
-- User registration, login, and logout.
-- Machine monitoring with temperature and health-score displays.
-- AI-based machine failure-risk prediction.
-- High-risk machine alerts and maintenance recommendations.
-- Recovery and maintenance record management.
-- Prediction history and temperature history.
-- Simulated machine sensor data.
-- Dashboard charts and data visualization.
-- Automatic dashboard refresh every five seconds.
-- CSV factory report generation.
+**Frontend**
+- React.js
+- Vite
+- JavaScript
+- CSS
+- Recharts
 
-## Technology Stack
+**Backend**
+- Python
+- FastAPI
+- Uvicorn
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React.js, Vite, JavaScript, CSS, Recharts |
-| Backend | Python, FastAPI, Uvicorn |
-| Machine Learning | Scikit-learn, Random Forest Classifier, Pandas, NumPy |
-| Database | SQLite (documented in the previous README; verify current database configuration) |
-| Version Control | Git, GitHub |
+**Machine Learning**
+- Scikit-learn
+- Random Forest Classifier
+- Pandas
+- NumPy
 
-## Machine Learning
+**Database**
+- SQLite
 
-The system uses a **Random Forest Classifier** to estimate machine failure risk based on two input features:
-
-- Machine temperature
+### Machine Learning
+The project uses a Random Forest Classifier to estimate machine failure risk based on:
+- Temperature
 - Machine health score
 
-Predictions help identify machines that may require maintenance or recovery. The dashboard presents the estimated risk along with maintenance recommendations.
+**Note:** The current model uses synthetic demonstration data. Its predictions are for project demonstration and have not been validated for real industrial machine operation.
 
-> **Important:** The current model uses synthetic demonstration data. Its predictions have not been validated for real industrial machine operation. This project is intended for academic demonstration and portfolio purposes, not safety-critical industrial decision-making. Recovery record management does not imply autonomous physical machine repair.
-
-## System Architecture
-
-```mermaid
-flowchart LR
-    A[Sensor simulation / Machine data] --> B[FastAPI backend]
-    B <--> C[(Database)]
-    B <--> D[Random Forest model]
-    B <--> E[React dashboard]
-    E --> F[Maintenance recommendations and records]
-    E --> G[Charts and CSV reports]
-```
-
-## Repository Structure
+###  Project Structure
 
 ```text
-smart-factory-ai-system/
-├── ai_model/              # Machine learning assets
-├── backend/               # FastAPI backend
-├── data/                  # Machine dataset
+self-automation/
+│
+├── backend/
+│   ├── main.py
+│   ├── smart_factory.db
+│   ├── ai_model/
+│   │   └── failure_model.pkl
+│   └── train_model.py
+│
 ├── frontend/
-│   ├── src/               # React application source
+│   ├── src/
+│   │   ├── App.jsx
+│   │   └── App.css
 │   ├── package.json
 │   └── index.html
-├── check_model.py
-├── check_predictions.py
-├── .gitignore
+│
 └── README.md
 ```
 
-This simplified structure is based on the supplied GitHub repository listing.
+*The structure above is a simplified overview; your actual folders may contain additional files.*
 
-### Configuration and paths to verify
+### Installation and Setup
 
-- Confirm the database used by the current backend. The previous documentation specifies SQLite; if the backend now uses PostgreSQL, update the technology table and document the required connection settings instead.
-- Confirm the backend entry point (`backend/main.py`), the model training script, and the serialized model file location. The repository contains a top-level `ai_model/` directory, but internal model paths must match the actual code.
-- Confirm the backend dependency manifest and any required environment variables before a fresh installation. Keep credentials and private configuration out of version control.
+#### 1. Clone the Repository
 
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3
-- Node.js and npm
-- Git
-- A database configured according to the backend's current settings
-
-The following instructions use Windows PowerShell.
-
-### 1. Clone the repository
-
-```powershell
 git clone https://github.com/Gollasowmya123/smart-factory-ai-system.git
 cd smart-factory-ai-system
-```
 
-### 2. Start the backend
+#### 2. Start the Backend
 
-From the repository root:
+Open PowerShell:
 
 ```powershell
 cd backend
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-If a `requirements.txt` file is present in the backend directory, install its dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-If the dependency manifest is not present, consult the current backend imports and install the required packages. The documented core packages are FastAPI, Uvicorn, Scikit-learn, Pandas, and NumPy; authentication and database functionality may require additional dependencies.
-
-Configure the database and any required environment variables according to the backend configuration. Then start the API:
-
-```powershell
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-- Backend API: <http://127.0.0.1:8000>
-- Interactive API documentation (Swagger UI): <http://127.0.0.1:8000/docs>
+Backend URL:
 
-### 3. Start the frontend
+http://127.0.0.1:8001
 
-Open a second PowerShell terminal from the repository root:
+API Documentation:
+
+http://127.0.0.1:8000/docs
+
+#### 3. Start the Frontend
+
+Open a second PowerShell terminal:
 
 ```powershell
 cd frontend
@@ -138,27 +114,45 @@ npm install
 npm run dev
 ```
 
-- Frontend dashboard: <http://localhost:5173>
+Frontend URL:
 
-Use the URL printed by Vite if it selects a different port. Confirm that the frontend API configuration points to the backend on port `8000`.
+http://localhost:5173
 
-## System Workflow
+### System Workflow
 
-1. A user registers or logs in to access the dashboard.
-2. The dashboard retrieves machine information from the FastAPI backend.
-3. Simulated sensor readings supply machine temperature and health information.
-4. The trained model estimates failure risk using the machine's input data.
-5. The dashboard displays machine conditions, risk predictions, charts, and maintenance recommendations.
-6. Users can record recovery and maintenance activities.
-7. Users can review historical information and generate CSV factory reports.
+1. Machine information is stored in the database.
+2. The dashboard retrieves machine information from the backend.
+3. The AI model analyzes machine temperature and health score.
+4. The model estimates the machine's failure risk.
+5. The dashboard displays the prediction and recommendation.
+6. Maintenance and recovery activities can be recorded.
+7. Users can review prediction and recovery history.
 
-## Testing and Verification
+###  Future Enhancements
+- Real industrial sensor integration.
+- Training and validation with real machine datasets.
+- Advanced anomaly detection.
+- Automated maintenance scheduling.
+- Email and notification alerts.
+- Downloadable maintenance reports. - User registration and login
+- Sensor simulation
+- CSV factory report generation
+- Automatic dashboard refresh every 5 seconds
+- Temperature history management
 
-**Current status: Phase 7 — Testing and Verification (in progress).**
+### Developer
+**Sowmya**
 
-The following features have been tested during project development, according to the existing project documentation:
+Project Purpose
+Academic and portfolio project demonstrating the integration of Artificial Intelligence, Machine Learning, Python, React, and industrial machine monitoring.
 
-- Backend API connectivity
+
+
+## Phase 7: Testing and Verification
+
+The following features have been tested during project development:
+
+- Backend API connection
 - User registration and login
 - Machine monitoring
 - AI failure prediction
@@ -167,54 +161,36 @@ The following features have been tested during project development, according to
 - CSV report generation
 - GitHub repository synchronization
 
-Final end-to-end verification is pending. The following checklist should be completed before declaring the project fully tested:
+Final end-to-end verification is pending.
+  
 
-- [ ] Verify installation from a fresh clone.
-- [ ] Verify registration, login, and logout.
-- [ ] Verify all monitored machines and automatic dashboard refresh.
-- [ ] Verify sensor simulation, risk predictions, and temperature history.
-- [ ] Verify recovery records and prediction history.
-- [ ] Verify CSV report content and download functionality.
-- [ ] Confirm database configuration, model paths, and dependency documentation.
 
-## Future Enhancements
 
-- Integration with real industrial IoT sensors.
-- Model training and validation using real-world machine datasets.
-- Advanced anomaly detection.
-- Automated maintenance scheduling.
-- Email and notification alerts.
-- Downloadable maintenance-specific reports.
+## Latest Features
 
-## Developer
+- **User Authentication:** User registration, login and logout.
+- **Real-Time Sensor Simulation:** Simulate machine temperature and health score readings.
+- **AI Failure Prediction:** Predict machine failure risk using a machine learning model.
+- **Automatic Recovery:** Record maintenance activities and update machine operating status.
+- **Temperature History:** Store and visualize historical temperature readings.
+- **AI Prediction History:** View previous failure predictions and risk levels.
+- **Interactive Dashboard:** Monitor industrial machines using React and Recharts.
+- **CSV Dataset:** Includes a sample dataset containing machine information.
+- **Database Integration:** Stores machine and maintenance information using PostgreSQL.
 
-**Sowmya**
+## Technology Stack
 
-- GitHub: [@Gollasowmya123](https://github.com/Gollasowmya123)
-- Repository: [Smart Factory AI System](https://github.com/Gollasowmya123/smart-factory-ai-system)
-
-## Project Purpose
-
-This academic and portfolio project demonstrates practical skills in artificial intelligence, machine learning, predictive maintenance, full-stack web development, REST API development, data visualization, database integration, and software testing. It illustrates how software can support condition monitoring and maintenance decisions in a smart factory environment.
-
-## Live Demo
-
-Frontend and backend deployed on Render.
-
-## Implemented Features
-
-- User registration and login
-- Machine monitoring
-- AI-based failure prediction
-- Automatic machine recovery
-- Temperature history management
-- Factory report download
-- Interactive charts and dashboard
-- Logout functionality
-
-## Deployment
-
-- Frontend: Render Static Site
-- Backend: Render Web Service
+- Frontend: React.js, Vite, CSS, Recharts
+- Backend: Python, FastAPI
+- Machine Learning: Scikit-learn
 - Database: PostgreSQL
+- Version Control: Git and GitHub
+
+## Dataset
+
+The sample machine dataset is available at:
+
+`data/smart_factory_machines.csv`
+
+It contains machine IDs, names, operating status, temperature, health scores and failure risk predictions.
 
