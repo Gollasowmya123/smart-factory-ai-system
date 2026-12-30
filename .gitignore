@@ -15,3 +15,8 @@ dist/
 /ntent .database.py
 
 *.backup.txt
+
+# Local backups
+*.backup
+*.before-*.jsx
+*-backup.txt
