@@ -196,3 +196,25 @@ Final end-to-end verification is pending. The following checklist should be comp
 ## Project Purpose
 
 This academic and portfolio project demonstrates practical skills in artificial intelligence, machine learning, predictive maintenance, full-stack web development, REST API development, data visualization, database integration, and software testing. It illustrates how software can support condition monitoring and maintenance decisions in a smart factory environment.
+
+## Live Demo
+
+Frontend and backend deployed on Render.
+
+## Implemented Features
+
+- User registration and login
+- Machine monitoring
+- AI-based failure prediction
+- Automatic machine recovery
+- Temperature history management
+- Factory report download
+- Interactive charts and dashboard
+- Logout functionality
+
+## Deployment
+
+- Frontend: Render Static Site
+- Backend: Render Web Service
+- Database: PostgreSQL
+
