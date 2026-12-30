@@ -5,10 +5,15 @@ import psycopg2
 from dotenv import load_dotenv
 
 # Load environment variables from .env
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 
 def get_connection():
+    database_url = os.getenv("DATABASE_URL")
+
+    if database_url:
+        return psycopg2.connect(database_url)
+
     password = os.getenv("DB_PASSWORD")
 
     if not password:
