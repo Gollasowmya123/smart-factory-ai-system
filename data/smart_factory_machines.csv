@@ -1,0 +1,5 @@
+﻿Machine ID,Machine Name,Machine Type,Status,Temperature (°C),Health Score (%),Risk Level,Failure Probability (%)
+1,Drilling Machine,Drilling,Running,75,90,Low,0
+2,Cutting Machine,Cutting,Running,70,90,Low,0
+3,Welding Machine,Welding,Running,56,76,Low,0
+4,Grinding Machine,Grinding,Running,72,88,Low,0
