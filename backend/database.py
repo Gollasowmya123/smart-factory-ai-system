@@ -1,5 +1,11 @@
 import os
+
+import os
 import psycopg2
+from dotenv import load_dotenv
+
+# Load environment variables from .env
+load_dotenv(override=True)
 
 
 def get_connection():
@@ -24,21 +30,9 @@ def get_connection():
     except Exception as e:
         print("Database connection failed:", e)
         return None
-      
-        print("Database connected successfully!")
-        return conn
 
-    except psycopg2.Error as e:
-        print("Database connection failed:", e)
-        return None
 
-        print("Database connected successfully!")
-        return conn
-
-    except Exception as e:
-        print("Database connection failed:", e)
-        return None
-
+# GET ALL MACHINES
 
 # GET ALL MACHINES
 def get_machines():
