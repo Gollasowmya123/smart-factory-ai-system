@@ -194,7 +194,7 @@ Repository Structure
 smart-factory-ai-system/
 ├── ai_model/              # Machine learning assets
 ├── backend/               # FastAPI application
-├── data/                  # Machine dataset
+Select-String -Path ├── data/                  # Machine dataset
 ├── frontend/              # React application
 │   ├── src/
 >>>>>>> f6a50e737c30480f787f55931994546c73f3d62d
