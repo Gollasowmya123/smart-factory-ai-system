@@ -710,3 +710,22 @@ button.dashboard-refresh-btn:hover {
 .temperature-history-btn:hover {
     background: linear-gradient(135deg, #1d4ed8, #0891b2) !important;
 }
+
+button.temperature-history-btn {
+    background: linear-gradient(135deg, #2563eb, #06b6d4) !important;
+    color: white !important;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.temperature-history-btn:hover {
+    background: linear-gradient(135deg, #1d4ed8, #0891b2) !important;
+}
+
+button.temperature-history-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
