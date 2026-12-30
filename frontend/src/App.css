@@ -522,3 +522,60 @@ footer small {
     padding: 16px;
   }
 }
+
+/* ONLY Refresh Dashboard Button */
+button.refresh-btn {
+  background: linear-gradient(135deg, #10b981, #047857) !important;
+  color: white !important;
+  border: none !important;
+}
+
+button.refresh-btn:hover {
+  background: #047857 !important;
+}
+
+
+/* LOGOUT BUTTON */
+button.refresh-button {
+  background: #dc2626 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 10px 22px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+button.refresh-button:hover {
+  background: #b91c1c !important;
+}
+
+/* UPDATE SENSOR BUTTON */
+button.sensor-btn {
+  background: #2563eb !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 10px 20px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+button.sensor-btn:hover {
+  background: #1d4ed8 !important;
+}
+
+/* REFRESH DASHBOARD BUTTON */
+button.dashboard-refresh-btn {
+  background: #059669 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 12px 24px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+button.dashboard-refresh-btn:hover {
+  background: #047857 !important;
+}
