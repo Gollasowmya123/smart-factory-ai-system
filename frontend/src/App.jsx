@@ -359,7 +359,7 @@ function App() {
       healthScore < 0 ||
       healthScore > 100
     ) {
-      setError("Enter temperature 0–200 and health score 0–100.");
+      setError("Enter temperature 0â€“200 and health score 0â€“100.");
       return;
     }
 
@@ -396,13 +396,13 @@ function App() {
       healthScore < 0 ||
       healthScore > 100
     ) {
-      setError("Enter temperature 0–200 and health score 0–100.");
+      setError("Enter temperature 0â€“200 and health score 0â€“100.");
       return;
     }
 
     if (temperature >= 85 || healthScore <= 50) {
       setError(
-        "Maintenance completion requires temperature below 85°C and health score above 50%."
+        "Maintenance completion requires temperature below 85Â°C and health score above 50%."
       );
       return;
     }
@@ -708,7 +708,7 @@ function App() {
                 ["Running", running],
                 ["Critical", critical],
                 ["Maintenance", maintenance],
-                ["Average Temperature", `${averageTemperature.toFixed(1)} °C`],
+                ["Average Temperature", `${averageTemperature.toFixed(1)} Â°C`],
                 ["Average Health", `${averageHealth.toFixed(1)}%`]
               ].map(([label, value]) => (
                 <article className="stat-card" key={label}>
@@ -727,7 +727,7 @@ function App() {
 
                   <span>{machine.status}</span>
 
-                  <p>Temperature: {machine.temperature} °C</p>
+                  <p>Temperature: {machine.temperature} Â°C</p>
                   <p>Health: {machine.health_score}%</p>
                 </article>
               ))}
@@ -748,7 +748,7 @@ function App() {
                     <h3>{machine.machine_name}</h3>
 
                     <p>Status: {machine.status}</p>
-                    <p>Temperature: {machine.temperature} °C</p>
+                    <p>Temperature: {machine.temperature} Â°C</p>
                     <p>Health: {machine.health_score}%</p>
 
                     <button
@@ -765,7 +765,7 @@ function App() {
 
                     <h4>Update Sensors</h4>
 
-                    <label>Temperature (°C)</label>
+                    <label>Temperature (Â°C)</label>
 
                     <input
                       type="number"
@@ -819,7 +819,7 @@ function App() {
                       placeholder="Enter maintenance details"
                     />
 
-                    <label>New Temperature (°C)</label>
+                    <label>New Temperature (Â°C)</label>
 
                     <input
                       type="number"
@@ -851,7 +851,7 @@ function App() {
                     />
 
                     <p>
-                      Recovery requires temperature below 85°C
+                      Recovery requires temperature below 85Â°C
                       and health above 50%.
                     </p>
 
@@ -969,7 +969,7 @@ function App() {
                   {temperatureHistory.map((item, index) => (
                     <tr key={item.reading_id ?? index}>
                       <td>{item.machine_name}</td>
-                      <td>{item.temperature} °C</td>
+                      <td>{item.temperature} Â°C</td>
                       <td>{formatDate(item.recorded_at)}</td>
                     </tr>
                   ))}
